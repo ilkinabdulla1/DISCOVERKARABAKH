@@ -1,0 +1,195 @@
+-- DropForeignKey
+ALTER TABLE `booking` DROP FOREIGN KEY `Booking_userId_fkey`;
+
+-- DropForeignKey
+ALTER TABLE `cargovehicle` DROP FOREIGN KEY `CargoVehicle_vendorId_fkey`;
+
+-- DropForeignKey
+ALTER TABLE `event` DROP FOREIGN KEY `Event_vendorId_fkey`;
+
+-- DropForeignKey
+ALTER TABLE `hotel` DROP FOREIGN KEY `Hotel_ownerId_fkey`;
+
+-- DropForeignKey
+ALTER TABLE `restaurant` DROP FOREIGN KEY `Restaurant_vendorId_fkey`;
+
+-- DropForeignKey
+ALTER TABLE `review` DROP FOREIGN KEY `Review_userId_fkey`;
+
+-- DropForeignKey
+ALTER TABLE `reviewreport` DROP FOREIGN KEY `ReviewReport_reporterId_fkey`;
+
+-- DropForeignKey
+ALTER TABLE `ride` DROP FOREIGN KEY `Ride_passengerId_fkey`;
+
+-- DropForeignKey
+ALTER TABLE `shipment` DROP FOREIGN KEY `Shipment_senderId_fkey`;
+
+-- DropForeignKey
+ALTER TABLE `ticket` DROP FOREIGN KEY `Ticket_userId_fkey`;
+
+-- DropForeignKey
+ALTER TABLE `tour` DROP FOREIGN KEY `Tour_ownerId_fkey`;
+
+-- DropForeignKey
+ALTER TABLE `vehicle` DROP FOREIGN KEY `Vehicle_vendorId_fkey`;
+
+-- AlterTable
+ALTER TABLE `hotel` ADD COLUMN `googleMapsUrl` TEXT NULL;
+
+-- CreateTable
+CREATE TABLE `utilityabonent` (
+    `id` VARCHAR(191) NOT NULL,
+    `abonentCode` VARCHAR(191) NOT NULL,
+    `residentName` VARCHAR(191) NOT NULL,
+    `localAddress` VARCHAR(191) NULL,
+    `userId` VARCHAR(191) NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    UNIQUE INDEX `utilityabonent_abonentCode_key`(`abonentCode`),
+    INDEX `utilityabonent_userId_fkey`(`userId`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `utilitybill` (
+    `id` VARCHAR(191) NOT NULL,
+    `abonentCode` VARCHAR(191) NOT NULL,
+    `utilityType` VARCHAR(191) NOT NULL,
+    `amount` DOUBLE NOT NULL,
+    `paidAmount` DOUBLE NOT NULL DEFAULT 0,
+    `dueDate` DATETIME(3) NOT NULL,
+    `status` VARCHAR(191) NOT NULL DEFAULT 'unpaid',
+    `billingMonth` VARCHAR(191) NOT NULL,
+    `batchId` VARCHAR(191) NOT NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    INDEX `utilitybill_batchId_idx`(`batchId`),
+    UNIQUE INDEX `utilitybill_abonentCode_utilityType_billingMonth_key`(`abonentCode`, `utilityType`, `billingMonth`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `utilitypayment` (
+    `id` VARCHAR(191) NOT NULL,
+    `transactionId` VARCHAR(191) NULL,
+    `totalAmount` DOUBLE NOT NULL,
+    `paymentStatus` VARCHAR(191) NOT NULL DEFAULT 'pending',
+    `paymentMethod` VARCHAR(191) NULL,
+    `userId` VARCHAR(191) NOT NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    UNIQUE INDEX `utilitypayment_transactionId_key`(`transactionId`),
+    INDEX `utilitypayment_userId_fkey`(`userId`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `utilitypaymentitem` (
+    `id` VARCHAR(191) NOT NULL,
+    `paymentId` VARCHAR(191) NOT NULL,
+    `billId` VARCHAR(191) NOT NULL,
+    `amountPaid` DOUBLE NOT NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    INDEX `utilitypaymentitem_paymentId_idx`(`paymentId`),
+    INDEX `utilitypaymentitem_billId_idx`(`billId`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `utilityuploadlog` (
+    `id` VARCHAR(191) NOT NULL,
+    `batchId` VARCHAR(191) NOT NULL,
+    `fileName` VARCHAR(191) NOT NULL,
+    `rowCount` INTEGER NOT NULL,
+    `successCount` INTEGER NOT NULL,
+    `errorCount` INTEGER NOT NULL,
+    `uploadedByAdminId` VARCHAR(191) NOT NULL,
+    `isRolledBack` BOOLEAN NOT NULL DEFAULT false,
+    `rolledBackAt` DATETIME(3) NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    UNIQUE INDEX `utilityuploadlog_batchId_key`(`batchId`),
+    INDEX `utilityuploadlog_uploadedByAdminId_fkey`(`uploadedByAdminId`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `wallettransaction` (
+    `id` VARCHAR(191) NOT NULL,
+    `userId` VARCHAR(191) NOT NULL,
+    `amount` DOUBLE NOT NULL,
+    `type` VARCHAR(191) NOT NULL,
+    `status` VARCHAR(191) NOT NULL DEFAULT 'COMPLETED',
+    `description` VARCHAR(191) NULL,
+    `withdrawalMethod` VARCHAR(191) NULL,
+    `cardNumber` VARCHAR(191) NULL,
+    `bankAccount` VARCHAR(191) NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    INDEX `wallettransaction_userId_fkey`(`userId`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- AddForeignKey
+ALTER TABLE `booking` ADD CONSTRAINT `Booking_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `user`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `cargovehicle` ADD CONSTRAINT `CargoVehicle_vendorId_fkey` FOREIGN KEY (`vendorId`) REFERENCES `user`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `event` ADD CONSTRAINT `Event_vendorId_fkey` FOREIGN KEY (`vendorId`) REFERENCES `user`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `hotel` ADD CONSTRAINT `Hotel_ownerId_fkey` FOREIGN KEY (`ownerId`) REFERENCES `user`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `restaurant` ADD CONSTRAINT `Restaurant_vendorId_fkey` FOREIGN KEY (`vendorId`) REFERENCES `user`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `review` ADD CONSTRAINT `Review_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `user`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `reviewreport` ADD CONSTRAINT `ReviewReport_reporterId_fkey` FOREIGN KEY (`reporterId`) REFERENCES `user`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `ride` ADD CONSTRAINT `Ride_passengerId_fkey` FOREIGN KEY (`passengerId`) REFERENCES `user`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `shipment` ADD CONSTRAINT `Shipment_senderId_fkey` FOREIGN KEY (`senderId`) REFERENCES `user`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `ticket` ADD CONSTRAINT `Ticket_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `user`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `tour` ADD CONSTRAINT `Tour_ownerId_fkey` FOREIGN KEY (`ownerId`) REFERENCES `user`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `vehicle` ADD CONSTRAINT `Vehicle_vendorId_fkey` FOREIGN KEY (`vendorId`) REFERENCES `user`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `utilityabonent` ADD CONSTRAINT `utilityabonent_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `user`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `utilitybill` ADD CONSTRAINT `utilitybill_abonentCode_fkey` FOREIGN KEY (`abonentCode`) REFERENCES `utilityabonent`(`abonentCode`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `utilitypayment` ADD CONSTRAINT `utilitypayment_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `user`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `utilitypaymentitem` ADD CONSTRAINT `utilitypaymentitem_billId_fkey` FOREIGN KEY (`billId`) REFERENCES `utilitybill`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `utilitypaymentitem` ADD CONSTRAINT `utilitypaymentitem_paymentId_fkey` FOREIGN KEY (`paymentId`) REFERENCES `utilitypayment`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `utilityuploadlog` ADD CONSTRAINT `utilityuploadlog_uploadedByAdminId_fkey` FOREIGN KEY (`uploadedByAdminId`) REFERENCES `user`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `wallettransaction` ADD CONSTRAINT `wallettransaction_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `user`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
